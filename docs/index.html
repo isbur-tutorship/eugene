@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Фотографии занятий по математике с расшифровкой и поиском по тексту на доске.">
+  <title>Конспект занятий — поиск по фотографиям</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#results">К результатам</a>
+  <header class="top">
+    <div class="top-inner">
+      <p class="eyebrow">Математика · октябрь–декабрь 2026</p>
+      <h1>Конспект занятий</h1>
+      <p class="lede">37 фотографий доски, слайдов и условий. У каждого снимка есть расшифровка, и поиск идёт по ней: по словам, числам и формулам, а также по заметкам занятия.</p>
+      <div class="search" role="search">
+        <label for="q">Поиск по снимкам</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Например: смежные углы, сопряжённое, 1,23 · 2,4">
+      </div>
+      <p class="examples">
+        <span>Примеры:</span>
+        <button type="button" data-example="смежные углы">смежные углы</button>
+        <button type="button" data-example="сопряжённое">сопряжённое</button>
+        <button type="button" data-example="1,23 · 2,4">1,23 · 2,4</button>
+        <button type="button" data-example="таблица умножения">таблица умножения</button>
+      </p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <h2>Занятия</h2>
+      <div id="lesson-list" class="side-list"></div>
+      <h2>Темы</h2>
+      <div id="topic-list" class="chips"></div>
+      <h2>Что на снимке</h2>
+      <div id="kind-list" class="chips"></div>
+      <button type="button" id="reset" hidden>Сбросить фильтры</button>
+    </aside>
+    <main>
+      <div class="toolbar">
+        <p id="count" aria-live="polite"></p>
+        <div id="view-toggle" class="view-toggle">
+          <button type="button" data-view="cards">Карточки</button>
+          <button type="button" data-view="text">Содержание</button>
+        </div>
+      </div>
+      <div id="note-hits"></div>
+      <div id="results"></div>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <p>Тексты сняты с фотографий. Если почерк расходится с расшифровкой, смотрите сам снимок. Жёлтые замечания — это пояснение к кадру, а не строка с доски.</p>
+    </div>
+  </footer>
+
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-bar">
+      <button type="button" id="close-viewer">Закрыть</button>
+      <button type="button" id="prev-photo">Назад</button>
+      <button type="button" id="next-photo">Дальше</button>
+      <span id="viewer-pos"></span>
+    </div>
+    <div class="viewer-layout">
+      <figure>
+        <img id="viewer-img" alt="">
+      </figure>
+      <div id="viewer-text"></div>
+    </div>
+  </dialog>
+
+  <noscript>Чтобы работали поиск и фильтры, нужен JavaScript. Снимки лежат в папке photos.</noscript>
+  <script src="js/catalog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -2,25 +2,15 @@
   "use strict";
 
   const ARCHIVE = window.ARCHIVE;
+  const SITE = window.SITE;
   const lessons = ARCHIVE.lessons;
   const photos = ARCHIVE.photos;
   const lessonById = Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson]));
 
-  const TOPIC_ORDER = [
-    "десятичные дроби",
-    "обыкновенные дроби",
-    "алгебраические дроби",
-    "свойства дробей",
-    "корни",
-    "сопряжённые",
-    "квадратные уравнения",
-    "разложение на множители",
-    "геометрия",
-    "смежные углы",
-    "величины"
-  ];
-  const KIND_ORDER = ["доска", "теория", "условие"];
-  const KIND_LABEL = { доска: "Доска", теория: "Теория", условие: "Условие" };
+  const TOPIC_ORDER = SITE.topics;
+  const KIND_ORDER = SITE.kinds.map((kind) => kind.id);
+  const KIND_LABEL = Object.fromEntries(SITE.kinds.map((kind) => [kind.id, kind.label]));
+  // Родительный падеж месяцев — оформление любой даты, не данные архива.
   const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
   const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
 
@@ -65,6 +55,32 @@
     if (mod10 === 1 && mod100 !== 11) return "фотография";
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "фотографии";
     return "фотографий";
+  }
+
+  function fillCount(template) {
+    const count = photos.length;
+    return String(template)
+      .split("{count}").join(String(count))
+      .split("{word}").join(photosWord(count));
+  }
+
+  function applySite() {
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", SITE.description);
+    document.querySelector("#eyebrow").textContent = [SITE.subject, SITE.period].filter(Boolean).join(" · ");
+    document.querySelector("#heading").textContent = SITE.heading;
+    document.querySelector("#lede").textContent = fillCount(SITE.lede);
+    els.q.placeholder = SITE.searchPlaceholder;
+    const examples = document.querySelector("#examples");
+    for (const example of SITE.examples) {
+      const buttonEl = document.createElement("button");
+      buttonEl.type = "button";
+      buttonEl.dataset.example = example;
+      buttonEl.textContent = example;
+      examples.append(buttonEl);
+    }
+    examples.hidden = SITE.examples.length === 0;
+    document.querySelector("#footer-note").textContent = SITE.footer;
   }
 
   function fold(value) {
@@ -501,9 +517,7 @@
     if (!shown) {
       const empty = document.createElement("p");
       empty.className = "empty";
-      empty.textContent = els.notes.hidden
-        ? "Ничего не нашлось. Попробуйте «корни», «смежные углы» или «2,4»."
-        : "На снимках этих слов нет. Совпадения есть в заметках выше.";
+      empty.textContent = els.notes.hidden ? SITE.emptyNone : SITE.emptyNotes;
       els.results.append(empty);
     } else if (state.view === "text") {
       renderText(tokens, filtered);
@@ -511,7 +525,9 @@
       renderCards(tokens, filtered);
     }
     writeUrl(els.dialog.open && currentId ? `#p${currentId}` : "");
-    document.title = query ? `Поиск: ${query} — конспект занятий` : "Конспект занятий — поиск по фотографиям";
+    document.title = query
+      ? `Поиск: ${query} — ${SITE.heading.toLowerCase()}`
+      : `${SITE.heading} — поиск по фотографиям`;
     if (els.dialog.open && currentId) renderViewer();
   }
 
@@ -693,6 +709,7 @@
     }
   });
 
+  applySite();
   readUrl();
   const initialHash = location.hash;
   els.q.value = state.q;
